@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Margin Calc — 1688 × Kaspi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #060c06; min-height: 100vh; padding: 16px 12px 40px; font-family: monospace; }
+
+  .wrap {
+    background: #0d120d;
+    border: 1px solid #2a4a2a;
+    border-radius: 12px;
+    padding: 16px;
+    color: #7dbc7d;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .title-bar {
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #1f3a1f;
+    padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .d1{background:#3a6e3a;} .d2{background:#2a5a2a;} .d3{background:#1a4a1a;}
+  .title-text { font-size: 11px; color: #4a8a4a; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .rates-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: #060c06;
+    border: 1px solid #152515;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #3a6a3a;
+  }
+  .rate-item { display: flex; flex-direction: column; gap: 2px; }
+  .rate-key { font-size: 9px; color: #2a5a2a; letter-spacing: 0.5px; }
+  .rate-val { color: #5a9a5a; font-size: 12px; }
+
+  .products-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .section-label { font-size: 10px; color: #3a6a3a; letter-spacing: 1px; text-transform: uppercase; }
+  .add-btn {
+    background: #1a3a1a; border: 1px solid #2a5a2a; color: #5aaa5a;
+    padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    font-family: monospace; letter-spacing: 1px;
+    -webkit-appearance: none;
+  }
+  .add-btn:active { background: #223a22; }
+
+  .product-card {
+    background: #0a0f0a;
+    border: 1px solid #1f3f1f;
+    border-radius: 8px;
+    padding: 14px 12px;
+    margin-bottom: 12px;
+  }
+
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .product-name-input {
+    background: transparent; border: none; border-bottom: 1px solid #1f4a1f;
+    color: #8dcc8d; font-size: 14px; font-family: monospace;
+    flex: 1; outline: none; padding: 4px 4px;
+    min-width: 0;
+  }
+  .product-name-input::placeholder { color: #2a5a2a; }
+  .remove-btn {
+    background: none; border: 1px solid #2a3a2a; color: #4a7a4a; cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 4px 10px; border-radius: 4px;
+    font-family: monospace; margin-left: 8px; flex-shrink: 0;
+  }
+  .remove-btn:active { color: #cc4444; border-color: #cc4444; }
+
+  /* 2-column grid on mobile, 3 on desktop */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 500px) {
+    .inputs-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 10px; color: #3a6a3a; letter-spacing: 0.8px; line-height: 1.3; }
+  .field input {
+    background: #0f1a0f; border: 1px solid #1a3a1a;
+    color: #9ddc9d; font-size: 15px; font-family: monospace;
+    padding: 9px 8px; border-radius: 4px; outline: none; width: 100%;
+    -webkit-appearance: none;
+  }
+  .field input:focus { border-color: #3a7a3a; }
+
+  .divider { border: none; border-top: 1px solid #1a2f1a; margin: 10px 0; }
+
+  /* Results: 2 columns stacked on mobile */
+  .results-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .res-cell { display: flex; flex-direction: column; gap: 4px; }
+  .res-label { font-size: 9px; color: #2a5a2a; letter-spacing: 0.8px; text-transform: uppercase; }
+  .res-value { font-size: 15px; color: #adecad; font-weight: 500; }
+  .res-value.cost { color: #ea9a4a; }
+  .res-value.price { color: #5abcdc; }
+  .res-value.margin { color: #8ddc6d; }
+  .res-value.neg { color: #dc5a5a; }
+  .res-value.percent { font-size: 13px; color: #6aac6a; }
+
+  .summary-bar {
+    background: #0a0f0a; border: 1px solid #1a3a1a; border-radius: 8px;
+    padding: 14px 12px; margin-top: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sum-item { display: flex; flex-direction: column; gap: 4px; }
+  .sum-label { font-size: 9px; color: #2a5a2a; letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.3; }
+  .sum-value { font-size: 15px; color: #bdec9d; }
+  .sum-value.total-margin { color: #8ddc6d; }
+  .sum-value.neg { color: #dc5a5a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title-bar">
+    <div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div>
+    <span class="title-text">// MARGIN CALC — 1688 × KASPI</span>
+  </div>
+
+  <div class="rates-bar">
+    <div class="rate-item"><span class="rate-key">CARGO</span><span class="rate-val">$3.9/кг</span></div>
+    <div class="rate-item"><span class="rate-key">НДС</span><span class="rate-val">15%</span></div>
+    <div class="rate-item"><span class="rate-key">KASPI</span><span class="rate-val">15%</span></div>
+    <div class="rate-item"><span class="rate-key">УСН ИП</span><span class="rate-val">3%</span></div>
+    <div class="rate-item"><span class="rate-key">USD</span><span class="rate-val">450 ₸</span></div>
+    <div class="rate-item"><span class="rate-key">CNY</span><span class="rate-val">69 ₸</span></div>
+  </div>
+
+  <div class="products-header">
+    <span class="section-label">// товары</span>
+    <button class="add-btn" onclick="addProduct()">+ добавить</button>
+  </div>
+
+  <div id="products-list"></div>
+
+  <div class="summary-bar" id="summary" style="display:none;">
+    <div class="sum-item">
+      <span class="sum-label">Итого себестоимость</span>
+      <span class="sum-value" id="sum-cost">—</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Чистая выручка</span>
+      <span class="sum-value" id="sum-revenue">—</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Итого маржа</span>
+      <span class="sum-value total-margin" id="sum-margin">—</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Средняя маржа %</span>
+      <span class="sum-value total-margin" id="sum-pct">—</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const USD_RATE = 450;
+const CNY_RATE = 69;
+const CARGO_PER_KG = 3.9;
+const NDS = 0.15;
+const KASPI_FEE = 0.15;
+const TAX_USN = 0.03;
+
+let products = [];
+let counter = 0;
+
+function addProduct() {
+  products.push({ id: ++counter });
+  renderAll();
+}
+
+function removeProduct(id) {
+  products = products.filter(p => p.id !== id);
+  renderAll();
+}
+
+function renderAll() {
+  const list = document.getElementById('products-list');
+  list.innerHTML = '';
+  products.forEach(p => list.appendChild(buildCard(p)));
+  updateSummary();
+  document.getElementById('summary').style.display = products.length > 1 ? 'grid' : 'none';
+}
+
+function buildCard(p) {
+  const div = document.createElement('div');
+  div.className = 'product-card';
+  div.innerHTML = `
+    <div class="card-header">
+      <input class="product-name-input" placeholder="название товара..." value="${p.name||''}" oninput="setField(${p.id},'name',this.value)" />
+      <button class="remove-btn" onclick="removeProduct(${p.id})">×</button>
+    </div>
+    <div class="inputs-grid">
+      <div class="field">
+        <label>Цена 1688 (¥)</label>
+        <input type="number" inputmode="decimal" placeholder="0" value="${p.price1688||''}" oninput="setField(${p.id},'price1688',+this.value)" />
+      </div>
+      <div class="field">
+        <label>Вес (кг)</label>
+        <input type="number" inputmode="decimal" placeholder="0.0" step="0.01" value="${p.weight||''}" oninput="setField(${p.id},'weight',+this.value)" />
+      </div>
+      <div class="field">
+        <label>Доставка Китай (¥)</label>
+        <input type="number" inputmode="decimal" placeholder="0" step="0.01" value="${p.chinaShip||''}" oninput="setField(${p.id},'chinaShip',+this.value)" />
+      </div>
+      <div class="field">
+        <label>Кол-во (шт)</label>
+        <input type="number" inputmode="numeric" placeholder="1" value="${p.qty||''}" oninput="setField(${p.id},'qty',+this.value)" />
+      </div>
+      <div class="field">
+        <label>Цена Kaspi (₸)</label>
+        <input type="number" inputmode="numeric" placeholder="0" value="${p.kaspiPrice||''}" oninput="setField(${p.id},'kaspiPrice',+this.value)" />
+      </div>
+    </div>
+    <hr class="divider" />
+    <div class="results-row">
+      <div class="res-cell"><span class="res-label">Себестоимость</span><span class="res-value cost" id="r-cost-${p.id}">—</span></div>
+      <div class="res-cell"><span class="res-label">Чистая выручка</span><span class="res-value price" id="r-rev-${p.id}">—</span></div>
+      <div class="res-cell"><span class="res-label">Маржа ₸</span><span class="res-value margin" id="r-margin-${p.id}">—</span></div>
+      <div class="res-cell"><span class="res-label">Маржа %</span><span class="res-value percent" id="r-pct-${p.id}">—</span></div>
+    </div>
+  `;
+  setTimeout(() => calcCard(p.id), 0);
+  return div;
+}
+
+function setField(id, field, val) {
+  const p = products.find(x => x.id === id);
+  if (p) { p[field] = val; calcCard(id); updateSummary(); }
+}
+
+function calcCard(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const priceYuan = p.price1688 || 0;
+  const chinaShipYuan = p.chinaShip || 0;
+  const weight = p.weight || 0;
+
+  const priceTenge = priceYuan * CNY_RATE;
+  const chinaShipTenge = chinaShipYuan * CNY_RATE;
+  const ndsTenge = priceTenge * NDS;
+  const cargoTenge = weight * CARGO_PER_KG * USD_RATE;
+
+  const cost = priceTenge + ndsTenge + cargoTenge + chinaShipTenge;
+  p._cost = cost;
+
+  const kaspi = p.kaspiPrice || 0;
+  const netRevenue = kaspi * (1 - KASPI_FEE - TAX_USN);
+  p._rev = netRevenue;
+
+  const margin = netRevenue - cost;
+  const pct = netRevenue > 0 ? (margin / netRevenue * 100) : 0;
+  p._margin = margin;
+  p._pct = pct;
+
+  const fmt = v => Math.round(v).toLocaleString('ru-RU') + ' ₸';
+  const el = s => document.getElementById(s);
+
+  if (el('r-cost-'+id)) {
+    el('r-cost-'+id).textContent = cost > 0 ? fmt(cost) : '—';
+    el('r-rev-'+id).textContent = netRevenue > 0 ? fmt(netRevenue) : '—';
+    const mEl = el('r-margin-'+id);
+    mEl.textContent = (cost > 0 || netRevenue > 0) ? fmt(margin) : '—';
+    mEl.className = 'res-value ' + (margin >= 0 ? 'margin' : 'neg');
+    el('r-pct-'+id).textContent = (cost > 0 || netRevenue > 0) ? pct.toFixed(1) + '%' : '—';
+  }
+}
+
+function updateSummary() {
+  if (products.length <= 1) return;
+  const fmt = v => Math.round(v).toLocaleString('ru-RU') + ' ₸';
+  const totalCost = products.reduce((s,p) => s + (p._cost||0), 0);
+  const totalRev = products.reduce((s,p) => s + (p._rev||0), 0);
+  const totalMargin = totalRev - totalCost;
+  const avgPct = totalRev > 0 ? (totalMargin / totalRev * 100) : 0;
+  document.getElementById('sum-cost').textContent = fmt(totalCost);
+  document.getElementById('sum-revenue').textContent = fmt(totalRev);
+  const mEl = document.getElementById('sum-margin');
+  mEl.textContent = fmt(totalMargin);
+  mEl.className = 'sum-value ' + (totalMargin >= 0 ? 'total-margin' : 'neg');
+  document.getElementById('sum-pct').textContent = avgPct.toFixed(1) + '%';
+}
+
+addProduct();
+</script>
+</body>
+</html>
